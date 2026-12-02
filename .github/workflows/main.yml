@@ -19,20 +19,23 @@ jobs:
           distribution: 'temurin'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.2'
+          cache-disabled: true
 
-      - name: Build Debug APK
+      - name: Find Project and Build Debug APK
         run: |
-          if [ -f "build.gradle.kts" ]; then
-            gradle assembleDebug
-          elif [ -f "EcoSportDriveHub_v2/build.gradle.kts" ]; then
-            cd EcoSportDriveHub_v2 && gradle assembleDebug
-          else
-            echo "Khong tim thay file build.gradle.kts"
+          SETTINGS_FILE=$(find . -maxdepth 4 -name "settings.gradle.kts" | head -n 1)
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "Chua tim thay ma nguon ung dung trong kho GitHub"
+            ls -la
             exit 1
           fi
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+          echo "Tim thay du an tai: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
